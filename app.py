@@ -6,9 +6,22 @@ import os
 movies_df = pickle.load(open('movies.pkl', 'rb'))
 similarity = pickle.load(open('similarity.pkl', 'rb'))
 
-# Load API key from environment variable or Streamlit secrets
-API_KEY = os.environ.get("TMDB_API_KEY") or st.secrets.get("TMDB_API_KEY", "")
-#@st.cache_data
+def load_api_key():
+    """Read the optional TMDB key without requiring a secrets file."""
+    key = os.environ.get("TMDB_API_KEY", "").strip()
+    if key:
+        return key
+    try:
+        return str(st.secrets.get("TMDB_API_KEY", "")).strip()
+    except Exception:
+        # Streamlit raises when no secrets file is configured; posters are optional.
+        return ""
+
+
+API_KEY = load_api_key()
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
 def fetch_posters(movie_id):
     if not API_KEY:
         return None  # avoid making a doomed request
