@@ -2,9 +2,17 @@ import streamlit as st
 import pickle
 import requests
 import os
+from pathlib import Path
 
-movies_df = pickle.load(open('movies.pkl', 'rb'))
-similarity = pickle.load(open('similarity.pkl', 'rb'))
+BASE_DIR = Path(__file__).resolve().parent
+with (BASE_DIR / "movies.pkl").open("rb") as movies_file:
+    movies_df = pickle.load(movies_file)
+with (BASE_DIR / "similarity.pkl").open("rb") as similarity_file:
+    similarity = pickle.load(similarity_file)
+
+if len(movies_df) != len(similarity):
+    st.error("The movie catalog and similarity data have different sizes. Rebuild the model files.")
+    st.stop()
 
 def load_api_key():
     """Read the optional TMDB key without requiring a secrets file."""
