@@ -49,17 +49,22 @@ def fetch_posters(movie_id):
     return None
 
 def recommend(movie):
-    recommended = []
-    recommended_posters = []
-    movies_index = movies_df[movies_df['title'] == movie].index[0]
-    row = similarity[movies_index]
-    movies_list = sorted(list(enumerate(row)), reverse=True, key=lambda x: x[1])[1:6]
-    for i in movies_list:
-        movie_id = movies_df.iloc[i[0]].movie_id
-        movie_title = movies_df.iloc[i[0]].title
-        recommended.append(movie_title)
-        recommended_posters.append(fetch_posters(movie_id))
-    return recommended, recommended_posters
+    """Return up to five other titles, using row positions in the similarity matrix."""
+    titles = movies_df["title"].tolist()
+    try:
+        movie_index = titles.index(movie)
+    except ValueError:
+        return [], []
+
+    row = similarity[movie_index]
+    ranked = sorted(
+        (index for index in range(len(row)) if index != movie_index),
+        key=lambda index: row[index],
+        reverse=True,
+    )[:5]
+    recommended = [titles[index] for index in ranked]
+    posters = [fetch_posters(movies_df.iloc[index].movie_id) for index in ranked]
+    return recommended, posters
 
 st.title('Movie Recommender System')
 
