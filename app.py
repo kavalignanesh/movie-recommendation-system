@@ -41,9 +41,9 @@ def fetch_posters(movie_id):
         )
         response.raise_for_status()
         data = response.json()
-        if data.get("poster_path"):
+        if isinstance(data, dict) and isinstance(data.get("poster_path"), str) and data["poster_path"]:
             return "https://image.tmdb.org/t/p/w500" + data["poster_path"]
-    except requests.exceptions.RequestException:
+    except (requests.exceptions.RequestException, ValueError):
         # st.warning(f"Could not fetch poster: {e}")
         pass
     return None
