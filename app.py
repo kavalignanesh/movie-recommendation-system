@@ -5,10 +5,14 @@ import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
-with (BASE_DIR / "movies.pkl").open("rb") as movies_file:
-    movies_df = pickle.load(movies_file)
-with (BASE_DIR / "similarity.pkl").open("rb") as similarity_file:
-    similarity = pickle.load(similarity_file)
+try:
+    with (BASE_DIR / "movies.pkl").open("rb") as movies_file:
+        movies_df = pickle.load(movies_file)
+    with (BASE_DIR / "similarity.pkl").open("rb") as similarity_file:
+        similarity = pickle.load(similarity_file)
+except (OSError, pickle.UnpicklingError, EOFError) as error:
+    st.error(f"Unable to load recommendation files. Build the local model artifacts first. {error}")
+    st.stop()
 
 if len(movies_df) != len(similarity):
     st.error("The movie catalog and similarity data have different sizes. Rebuild the model files.")
